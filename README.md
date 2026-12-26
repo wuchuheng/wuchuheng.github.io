@@ -10,9 +10,12 @@
 
 # Website
 
-This website is built using [Docusaurus 2](https://docusaurus.io/), a modern static website generator.
+This website is built using [Docusaurus 3](https://docusaurus.io/), a modern static website generator.
 
 ### Installation
+
+Use Node.js 22 and pnpm 10.19.0. Clone the full Git history so the homepage
+can show the last update date for each note.
 
 ```
 $ pnpm install --frozen-lockfile
@@ -30,13 +33,14 @@ This command starts a local development server and opens up a browser window. Mo
 
 ```
 $ pnpm run build
+$ node --test scripts/home-notes.test.js
 ```
 
 This command generates static content into the `build` directory and can be served using any static content hosting service.
 
 ### Cloudflare Workers Static Assets
 
-Use Node.js 22 and pnpm 10.19.0. The Worker serves the same build on
+The Worker serves the same build on
 `wuchuheng.com` and `www.wuchuheng.com`. Docusaurus and Algolia use
 `https://wuchuheng.com` as the canonical URL.
 

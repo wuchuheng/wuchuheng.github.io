@@ -70,7 +70,7 @@ const TodoItemRender = ({todo, onChange, currentChangeId}: TodoItemRenderPropTyp
                 }
             }
         `
-        const [graphqlUpdateHandler, { updateLoading}] = useMutation(UPDATE_TODO_MUTATION, {
+        const [graphqlUpdateHandler] = useMutation(UPDATE_TODO_MUTATION, {
             variables: {
                 input: {
                     id: todo?.id,
@@ -79,7 +79,6 @@ const TodoItemRender = ({todo, onChange, currentChangeId}: TodoItemRenderPropTyp
             }
         })
         updateHandler = graphqlUpdateHandler
-        useEffect(() => !updateLoading && console.log("Updated successful"), [updateLoading])
         const debounceHandle = debounce(() => updateHandler(), 1000)
         useEffect(() => {
             if (title != todo?.title && title ) {

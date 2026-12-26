@@ -1,4 +1,4 @@
-@import "common.modules.scss";
+@use "common.modules.scss" as *;
 
 .itemRender {
   border-radius: 4px;

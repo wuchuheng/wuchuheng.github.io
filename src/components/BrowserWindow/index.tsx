@@ -21,7 +21,7 @@ interface Props {
     isJump?: boolean
 }
 
-function BrowserWindow({children, minHeight, url, codesandboxUrl, isJump}: Props): JSX.Element {
+function BrowserWindow({children, minHeight, url, codesandboxUrl, isJump}: Props): React.ReactElement {
     const handleNavigateUrl = () => window.open(codesandboxUrl, '_blank').focus()
     const handleJumpUrl = () => window.open(url, '_blank').focus()
     const [showMessage, setShowMessage] = React.useState(false);

@@ -1,64 +1,112 @@
-import React from 'react';
-import clsx from 'clsx';
-import styles from './HomepageFeatures.module.css';
+import React, { useState } from "react";
+import Link from "@docusaurus/Link";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
+import { usePluginData } from "@docusaurus/useGlobalData";
+import {
+  FiArrowRight,
+  FiArrowUpRight,
+  FiLayers,
+  FiMonitor,
+  FiSearch,
+  FiServer,
+} from "react-icons/fi";
+import styles from "./HomepageFeatures.module.css";
 
-const FeatureList = [
+const projects = [
   {
-    title: 'Easy to Use',
-    Svg: require('../../static/img/undraw_docusaurus_mountain.svg').default,
-    description: (
-      <>
-        Docusaurus was designed from the ground up to be easily installed and
-        used to get your website up and running quickly.
-      </>
-    ),
+    repo: "electron-app-template",
+    Icon: FiMonitor,
+    description:
+      "Build desktop apps with React and TypeScript, with hot reload and packaging built in.",
   },
   {
-    title: 'Focus on What Matters',
-    Svg: require('../../static/img/undraw_docusaurus_tree.svg').default,
-    description: (
-      <>
-        Docusaurus lets you focus on your docs, and we&apos;ll do the chores. Go
-        ahead and move your docs into the <code>docs</code> directory.
-      </>
-    ),
+    repo: "ts-express-template",
+    Icon: FiServer,
+    description:
+      "Start an Express API with TypeScript, ESLint, and hot reload already configured.",
   },
   {
-    title: 'Powered by React',
-    Svg: require('../../static/img/undraw_docusaurus_react.svg').default,
-    description: (
-      <>
-        Extend or customize your website layout by reusing React. Docusaurus can
-        be extended while reusing the same header and footer.
-      </>
-    ),
+    repo: "task_util_dart",
+    Icon: FiLayers,
+    description: "Manage concurrent tasks in Dart apps.",
   },
 ];
 
-function Feature({Svg, title, description}) {
-  return (
-    <div className={clsx('col col--4')}>
-      <div className="text--center">
-        <Svg className={styles.featureSvg} alt={title} />
-      </div>
-      <div className="text--center padding-horiz--md">
-        <h3>{title}</h3>
-        <p>{description}</p>
-      </div>
-    </div>
-  );
-}
-
 export default function HomepageFeatures() {
+  useBrokenLinks().collectAnchor("projects");
+  const groups = usePluginData("home-notes");
+  const [topic, setTopic] = useState("All");
   return (
-    <section className={styles.features}>
-      <div className="container">
-        <div className="row">
-          {FeatureList.map((props, idx) => (
-            <Feature key={idx} {...props} />
+    <>
+      <section className={styles.section}>
+        <header>
+          <h2>Recently updated</h2>
+          <form action="/search/" role="search">
+            <FiSearch aria-hidden="true" />
+            <input
+              name="q"
+              type="search"
+              aria-label="Search this site"
+              placeholder="Search notes, tools, and posts"
+              required
+            />
+          </form>
+        </header>
+        <div
+          className={styles.filters}
+          role="group"
+          aria-label="Filter notes by topic"
+        >
+          {Object.keys(groups).map(
+            (name) =>
+              groups[name].length > 0 && (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={name === topic}
+                  onClick={() => setTopic(name)}
+                >
+                  {name}
+                </button>
+              )
+          )}
+        </div>
+        <div aria-live="polite">
+          {groups[topic].map((note) => (
+            <Link className={styles.row} key={note.path} to={note.path}>
+              <span>{note.topic}</span>
+              <strong
+                lang={/\p{Script=Han}/u.test(note.title) ? "zh" : undefined}
+              >
+                {note.title}
+              </strong>
+              <time dateTime={note.date}>{note.date}</time>
+              <FiArrowUpRight aria-hidden="true" />
+            </Link>
           ))}
         </div>
-      </div>
-    </section>
+        <Link className={styles.more} to="/docs/intro">
+          All notes <FiArrowRight />
+        </Link>
+      </section>
+      <section className={styles.section} id="projects">
+        <header>
+          <h2>Featured projects</h2>
+          <Link className={styles.more} to="/docs/myLibraries">
+            All projects <FiArrowRight />
+          </Link>
+        </header>
+        <div className={styles.projects}>
+          {projects.map(({ repo, description, Icon }) => (
+            <a key={repo} href={`https://github.com/wuchuheng/${repo}`}>
+              <Icon aria-hidden="true" />
+              <FiArrowUpRight aria-hidden="true" />
+              <h3>{repo}</h3>
+              <p>{description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

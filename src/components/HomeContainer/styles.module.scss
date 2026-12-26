@@ -1,37 +1,28 @@
-.mainWraper {
-  width: 100vw;
-  display: flex;
-  justify-content: center;
-  .manRender {
-    width: 50%;
-    display: grid;
-    grid-template-columns: repeat(2, 50%);
-    grid-column-gap: 2rem;
-    justify-items: center;
-    align-items: center;
-  }
+.home {
+  --accent: #087361;
+  --wash: #e9f7f2;
+  --line: var(--ifm-color-emphasis-200);
+  --muted: var(--ifm-color-emphasis-700);
+  width: min(68rem, 90%);
+  margin: 0 auto 4rem;
 }
 
-@media only screen and (min-width: 1024px) {
-  .mainWraper {
-    min-height: 40vh;
-  }
-  .manRender {
-    width: 90% !important;
-  }
+:global([data-theme="dark"]) .home {
+  --accent: #65dfbc;
+  --on-accent: #102b27;
+  --wash: #163932;
 }
 
-
-@media only screen and (min-width: 1100px) {
-  .manRender {
-    width: 65rem !important;
-  }
+.hero {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  padding: 1rem 0;
 }
-@media only screen and (max-width: 1100px) {
-  .manRender {
-    width: 100% !important;
-    grid-row-gap: 2rem;
-    grid-template-columns: repeat(1, 100%) !important;
-    grid-template-rows: repeat(2, 100%) !important;
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 100%;
+    padding: 0 0 2rem;
   }
 }

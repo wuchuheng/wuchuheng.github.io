@@ -1,34 +1,41 @@
-/**
- *  This file is part of wuchuheng.com
- *
- * @Description Say something for this file.
- * @Author      wuchuheng<root@wuchuheng.com>
- * @Time        2022/11/15 13:42
- */
+import React, { useState } from "react";
+import ImageViewer from "yet-another-react-lightbox";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import "yet-another-react-lightbox/styles.css";
 
-import React,{useState} from "react"; // This only needs to be imported once in your app
-import ImgLightbox  from 'react-image-lightbox';
-import 'react-image-lightbox/style.css';
-
-const Lightbox: React.FC<{alt?: string, url: string, width?: number}> = ({alt,url, width}) => {
-    const [isVisit, setIsVisit] = useState<boolean>(false);
-    return (
-        <>
-            <div style={{display: "flex", justifyContent: 'center', alignItems: 'center', justifyItems: 'center'}}>
-            <img src={url} onClick={() => setIsVisit(true)} alt={alt}
-                style={{
-                    ...(width != null? {width: `${width}rem`} : {})
-                }}
-            />
-            {
-                isVisit && (
-                    // @ts-ignore
-                    <ImgLightbox mainSrc={url} onCloseRequest={() => setIsVisit(false)} />
-                )
-            }
-            </div>
-        </>
-    )
+interface Props {
+  url: string;
+  alt?: string;
+  width?: number;
 }
 
-export default Lightbox
+export default function Lightbox({ url, alt = "", width }: Props) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ display: "flex", justifyContent: "center" }}>
+      <button
+        type="button"
+        aria-label={alt || "Enlarge image"}
+        onClick={() => setOpen(true)}
+        style={{ border: 0, background: "none", padding: 0, cursor: "zoom-in" }}
+      >
+        <img
+          src={url}
+          alt={alt}
+          style={{ width: width == null ? undefined : `${width}rem` }}
+        />
+      </button>
+      {open && (
+        <ImageViewer
+          open
+          close={() => setOpen(false)}
+          slides={[{ src: url, alt }]}
+          plugins={[Zoom]}
+          carousel={{ finite: true }}
+          controller={{ closeOnBackdropClick: true }}
+          render={{ buttonPrev: () => null, buttonNext: () => null }}
+        />
+      )}
+    </div>
+  );
+}

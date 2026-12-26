@@ -6,7 +6,7 @@ interface Props {
   url: string;
 }
 
-export const CodesanboxRender = ({ url }: Props): JSX.Element => {
+export const CodesanboxRender = ({ url }: Props): React.ReactElement => {
   const [showLoading, setShowLoading] = useState<boolean>(true);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);

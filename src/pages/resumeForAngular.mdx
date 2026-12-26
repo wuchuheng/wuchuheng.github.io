@@ -4,7 +4,7 @@ date: 2021-08-21
 ---
 
 ```mdx-code-block
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import {convertStorageUrl} from '@site/src/components/Img/index';
 import Img from '@site/src/components/Img/index';
 ```
@@ -29,7 +29,7 @@ import Img from '@site/src/components/Img/index';
     </div>
 
 <div style={{ display: 'flex', flexDirection: 'column' }}>
-    <QRCode value="https://wuchuheng.com/resumeForAngular/" renderAs="canvas" size={85} />
+    <QRCodeCanvas value="https://wuchuheng.com/resumeForAngular/" size={85} />
     <div  style={{fontSize: 11.5}} >(扫码查看简历)</div>
 </div>
 </div>

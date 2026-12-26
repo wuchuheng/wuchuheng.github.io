@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import styles from "../styles.module.scss";
-import { LinksRender } from "../Tools.tsx";
+import { LinksRender } from "../Tools";
 import { MdContentCopy, MdCheck } from 'react-icons/md';
 
 declare interface LibraryProps extends LinksRenderProps,

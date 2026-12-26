@@ -1,149 +1,79 @@
-import React, {useState, useEffect, useRef, useCallback, forwardRef} from 'react'
-import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
-import { loadGLTFModel } from './lib/model'
-import {Box} from "@chakra-ui/react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { loadGLTFModel } from "./lib/model";
 
-const wapDeviceWidth = 600;
-const DogContainer = forwardRef(({ children }, ref) => (
-    <Box
-        ref={ref}
-        className="voxel-dog"
-        m="auto"
-        mt={['-20px', '-60px', '-120px']}
-        mb={['-40px', '-140px', '-200px']}
-        w={[280, 480, 640]}
-        h={[280, 480, 640]}
-        position="relative"
-    >
-        {children}
-    </Box>
-))
+export function mountDog(container: HTMLDivElement) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
 
-function easeOutCirc(x) {
-    return Math.sqrt(1 - Math.pow(x - 1, 4))
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xcccccc, 1));
+  const scale = container.clientHeight * 0.005 + 4.8;
+  const camera = new THREE.OrthographicCamera(
+    -scale,
+    scale,
+    scale,
+    -scale,
+    0.01,
+    50000
+  );
+  camera.position.set(12, 10, 16);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(-0.5, 1.2, 0);
+  controls.autoRotate = true;
+  controls.enableZoom = false;
+
+  let disposed = false;
+  let visible = false;
+  let frame = 0;
+
+  function animate() {
+    controls.update();
+    renderer.render(scene, camera);
+    frame = requestAnimationFrame(animate);
+  }
+
+  function updatePlayback() {
+    cancelAnimationFrame(frame);
+    if (visible && !document.hidden) animate();
+  }
+
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updatePlayback();
+  });
+  const resize = new ResizeObserver(() => {
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  function stop() {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(frame);
+    visibility.disconnect();
+    resize.disconnect();
+    document.removeEventListener("visibilitychange", updatePlayback);
+    controls.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  }
+
+  loadGLTFModel(scene, "/dog.glb", { receiveShadow: false, castShadow: false })
+    .then(() => {
+      if (disposed) return;
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      controls.update();
+      renderer.render(scene, camera);
+      container.appendChild(renderer.domElement);
+      resize.observe(container);
+      visibility.observe(container);
+      document.addEventListener("visibilitychange", updatePlayback);
+    })
+    .catch((error) => {
+      stop();
+      console.warn("Using the static dog preview.", error);
+    });
+
+  return stop;
 }
-interface VoxelDogProps {
-    onLoad?: (isLoad: boolean) => void;
-}
-
-const VoxelDog = ({onLoad}: VoxelDogProps) => {
-    const refContainer = useRef()
-    const [loading, setLoading] = useState(true)
-    const [renderer, setRenderer] = useState()
-    const [_camera, setCamera] = useState()
-    const [target] = useState(new THREE.Vector3(-0.5, 1.2, 0))
-    const [initialCameraPosition] = useState(
-        new THREE.Vector3(
-            20 * Math.sin(0.2 * Math.PI),
-            10,
-            20 * Math.cos(0.2 * Math.PI)
-        )
-    )
-    const [scene] = useState(new THREE.Scene())
-    const [_controls, setControls] = useState()
-
-    const handleWindowResize = useCallback(() => {
-        const { current: container } = refContainer
-        if (container && renderer) {
-            const scW = container.clientWidth
-            const scH = container.clientHeight
-            renderer.setSize(scW, scH)
-        }
-    }, [renderer])
-
-    /* eslint-disable react-hooks/exhaustive-deps */
-    useEffect(() => {
-        const { current: container } = refContainer
-        if (container && !renderer) {
-            const width = window.innerWidth <= wapDeviceWidth ? window.innerWidth : window.innerWidth * .4
-            const scW = width
-            const scH = width
-
-            const renderer = new THREE.WebGLRenderer({
-                antialias: true,
-                alpha: true
-            })
-            renderer.setPixelRatio(window.devicePixelRatio)
-            renderer.setSize(scW, scH)
-            renderer.outputEncoding = THREE.sRGBEncoding
-            container.appendChild(renderer.domElement)
-            setRenderer(renderer)
-
-            // 640 -> 240
-            // 8   -> 6
-            const scale = scH * 0.005 + 4.8
-            const camera = new THREE.OrthographicCamera(
-                -scale,
-                scale,
-                scale,
-                -scale,
-                0.01,
-                50000
-            )
-            camera.position.copy(initialCameraPosition)
-            camera.lookAt(target)
-            setCamera(camera)
-
-            const ambientLight = new THREE.AmbientLight(0xcccccc, 1)
-            scene.add(ambientLight)
-
-            const controls = new OrbitControls(camera, renderer.domElement)
-            controls.autoRotate = true
-            controls.target = target
-            setControls(controls)
-
-            loadGLTFModel(scene, '/dog.glb', {
-                receiveShadow: false,
-                castShadow: false
-            }).then(() => {
-                animate()
-                setLoading(false)
-                onLoad && onLoad(true)
-            })
-
-            let req = null
-            let frame = 0
-            const animate = () => {
-                req = requestAnimationFrame(animate)
-
-                frame = frame <= 100 ? frame + 1 : frame
-
-                if (frame <= 100) {
-                    const p = initialCameraPosition
-                    const rotSpeed = -easeOutCirc(frame / 120) * Math.PI * 20
-
-                    camera.position.y = 10
-                    camera.position.x =
-                        p.x * Math.cos(rotSpeed) + p.z * Math.sin(rotSpeed)
-                    camera.position.z =
-                        p.z * Math.cos(rotSpeed) - p.x * Math.sin(rotSpeed)
-                    camera.lookAt(target)
-                } else {
-                    controls.update()
-                }
-
-                renderer.render(scene, camera)
-            }
-
-            return () => {
-                console.log('unmount')
-                cancelAnimationFrame(req)
-                renderer.dispose()
-            }
-        }
-    }, [])
-
-    useEffect(() => {
-        window.addEventListener('resize', handleWindowResize, false)
-        return () => {
-            window.removeEventListener('resize', handleWindowResize, false)
-        }
-    }, [renderer, handleWindowResize])
-
-    return (
-        <DogContainer ref={refContainer} />
-    )
-}
-
-export default VoxelDog

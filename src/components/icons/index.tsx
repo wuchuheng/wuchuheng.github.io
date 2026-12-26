@@ -10,7 +10,6 @@ import '../../css/iconfont.css'
  */
 
 const IconS: React.FC<{ name: String; size?: number }> = ({name, size = 40}) => {
-    console.log(name)
     return <i className={`iconfont ${name}`} style={{fontSize: size}} />
 
 }

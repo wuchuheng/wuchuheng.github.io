@@ -7,8 +7,7 @@
  */
 import React from "react";
 import styled from "styled-components";
-import Highlight, { defaultProps } from "prism-react-renderer";
-import theme from "prism-react-renderer/themes/vsLight";
+import { Highlight, themes } from "prism-react-renderer";
 
 const Pre = styled.pre`
   text-align: left;
@@ -34,15 +33,15 @@ const LineContent = styled.span`
 `;
 
 const WithLineNumbers: React.FC<{code: string}> = ({code}) => (
-    <Highlight {...defaultProps} theme={theme} code={code} language="jsx">
+    <Highlight theme={themes.vsLight} code={code} language="jsx">
         {({ className, style, tokens, getLineProps, getTokenProps }) => (
             <Pre className={className} style={style}>
                 {tokens.map((line, i) => (
-                    <Line key={i} {...getLineProps({ line, key: i })}>
+                    <Line key={i} {...getLineProps({ line })}>
                         <LineNo>{i + 1}</LineNo>
                         <LineContent>
                             {line.map((token, key) => (
-                                <span key={key} {...getTokenProps({ token, key })} />
+                                <span key={key} {...getTokenProps({ token })} />
                             ))}
                         </LineContent>
                     </Line>

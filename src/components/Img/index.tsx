@@ -49,7 +49,7 @@ interface Props {
   size?: number;
 }
 
-function Img({ src: url, alt, align, size }: Props): JSX.Element {
+function Img({ src: url, alt, align, size }: Props): React.ReactElement {
   // 1. Process the input.
   // 2. Process the logic.
   // 2.1 If the protocol is storage://, then convert the url with the baseUrl.

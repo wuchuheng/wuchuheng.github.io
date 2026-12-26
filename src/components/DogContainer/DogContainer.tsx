@@ -1,20 +1,41 @@
-import React, {useCallback, useState} from "react";
-import LoadingSpinner from "../LoadingSpinner";
-import VoxelDog  from "./VoxelDog/VoxelDog";
+import React, { useEffect, useRef } from "react";
+import styles from "./styles.module.scss";
 
-const DogContainer = (): React.ReactElement => {
-    const [loading, setLoading] = useState<boolean>(true)
-    const handleLoad = useCallback(() => {
-        setLoading(false)
-    }, [])
-    return (
-        <>
-            {loading && <LoadingSpinner /> }
-            <div style={{display: loading ? 'none' : 'block'}}>
-                <VoxelDog onLoad={handleLoad} />
-            </div>
-        </>
-    )
+export default function DogContainer() {
+  const container = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = container.current!;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let stop: (() => void) | undefined;
+    let disposed = false;
+
+    async function updateMotion() {
+      if (motion.matches) {
+        stop?.();
+        stop = undefined;
+        return;
+      }
+      try {
+        const { mountDog } = await import("./VoxelDog/VoxelDog");
+        if (!disposed && !motion.matches && !stop) stop = mountDog(element);
+      } catch (error) {
+        console.warn("Using the static dog preview.", error);
+      }
+    }
+
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    return () => {
+      disposed = true;
+      motion.removeEventListener("change", updateMotion);
+      stop?.();
+    };
+  }, []);
+
+  return (
+    <div className={styles.model} ref={container} aria-hidden="true">
+      <img src="/img/voxel-dog.webp" alt="" />
+    </div>
+  );
 }
-
-export default DogContainer;

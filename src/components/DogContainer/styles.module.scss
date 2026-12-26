@@ -1,0 +1,36 @@
+.model {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(var(--accent) 1px, transparent 1.2px) center /
+        17px 17px,
+      var(--wash);
+    mask-image: radial-gradient(ellipse, black, transparent 70%);
+    opacity: 0.36;
+  }
+
+  > img,
+  > canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.model:has(canvas) > img {
+  visibility: hidden;
+}
+
+@media (max-width: 760px) {
+  .model {
+    grid-row: 1;
+    justify-self: center;
+    width: min(15rem, 29vh);
+  }
+}

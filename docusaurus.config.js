@@ -1,8 +1,7 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const lightCodeTheme = require("prism-react-renderer/themes/github");
-const darkCodeTheme = require("prism-react-renderer/themes/dracula");
+const { themes } = require("prism-react-renderer");
 const path = require("path");
 
 const cdnTransform = async (manifestEntries) => {
@@ -21,12 +20,13 @@ const cdnTransform = async (manifestEntries) => {
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "wuchuheng's notes",
-  tagline: "来找我吧，我的目标是星辰大海",
+  tagline: "Notes on software development, debugging, and deployment",
   url: "https://wuchuheng.com",
   baseUrl: "/",
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "warn",
-  favicon: "img/icons.ico",
+  markdown: { mermaid: true, hooks: { onBrokenMarkdownLinks: "warn" } },
+  themes: ["@docusaurus/theme-mermaid"],
+  favicon: "img/favicon.ico",
   organizationName: "wuchuheng", // Usually your GitHub org/user name.
   projectName: "wuchuheng.github.io", // Usually your repo name.
 
@@ -41,7 +41,6 @@ const config = {
           editUrl:
             "https://github.com/wuchuheng/wuchuheng.github.io/edit/master/",
 
-          remarkPlugins: [require("mdx-mermaid")],
         },
         blog: {
           showReadingTime: true,
@@ -70,24 +69,30 @@ const config = {
             type: "doc",
             docId: "intro",
             position: "right",
-            label: "Docs",
+            label: "Notes",
           },
           { to: "/blog", label: "Blog", position: "right" },
-          { to: "/docs/myLibraries", label: "MyLibraries", position: "right" },
-          { to: "/emailMarkdown", label: "EmailMarkdown", position: "right" },
-          { to: "/tools", label: "Tools", position: "right" },
+          { to: "/docs/myLibraries", label: "Projects", position: "right" },
           {
-            to: "/docs/awesomeLibraries",
-            label: "Libraries",
+            label: "Resources",
             position: "right",
+            items: [
+              { to: "/tools", label: "Developer tools" },
+              { to: "/docs/awesomeLibraries", label: "Libraries" },
+              { to: "/docs/awesomeProjects", label: "Open source picks" },
+              { to: "/docs/Gists代码片段收录", label: "Code snippets" },
+              { to: "/docs/收录vim插件库/", label: "Vim plugins" },
+              { to: "/docs/book", label: "Books" },
+              { to: "/docs/友情链接收录", label: "Friends" },
+            ],
           },
-          { to: "/todos", label: "Todos", position: "right" },
-          { to: "/docs/收录vim插件库/", label: "Vim", position: "right" },
-          { to: "/docs/book", label: "Books", position: "right" },
           {
-            to: "/docs/友情链接收录",
-            label: "SocialLinks",
+            label: "Utilities",
             position: "right",
+            items: [
+              { to: "/emailMarkdown", label: "Email Markdown" },
+              { to: "/todos", label: "To-do list" },
+            ],
           },
           {
             href: "https://github.com/wuchuheng/wuchuheng.github.io",
@@ -142,8 +147,8 @@ const config = {
       //   copyright: `Copyright © ${new Date().getFullYear()} My Project, Inc. Built with Docusaurus.`,
       // },
       prism: {
-        theme: lightCodeTheme,
-        darkTheme: darkCodeTheme,
+        theme: themes.github,
+        darkTheme: themes.dracula,
         additionalLanguages: [
           "php",
           "nginx",
@@ -171,6 +176,7 @@ const config = {
     }),
 
   plugins: [
+    require.resolve("./scripts/home-notes.js"),
     "docusaurus-plugin-sass",
     [
       "@docusaurus/plugin-pwa",
