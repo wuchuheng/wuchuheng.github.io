@@ -15,13 +15,13 @@ This website is built using [Docusaurus 2](https://docusaurus.io/), a modern sta
 ### Installation
 
 ```
-$ yarn
+$ pnpm install --frozen-lockfile
 ```
 
 ### Local Development
 
 ```
-$ yarn start
+$ pnpm run start
 ```
 
 This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
@@ -29,15 +29,39 @@ This command starts a local development server and opens up a browser window. Mo
 ### Build
 
 ```
-$ yarn build
+$ pnpm run build
 ```
 
 This command generates static content into the `build` directory and can be served using any static content hosting service.
 
-### Deployment
+### Cloudflare Workers Static Assets
 
-```
-$ GIT_USER=<Your GitHub username> USE_SSH=true yarn deploy
+Use Node.js 22 and pnpm 10.19.0. The Worker serves the same build on
+`wuchuheng.com` and `www.wuchuheng.com`. Docusaurus and Algolia use
+`https://wuchuheng.com` as the canonical URL.
+
+For local deployment, uncomment and fill in `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` in the root `.env` (see `.env.example`). Wrangler reads
+this file automatically. Alternatively, leave both commented out and run
+`npx wrangler@4.155.0 login` once for browser authentication.
+
+```sh
+npm run deploy:cloudflare -- --dry-run  # Build and validate without publishing
+npm run deploy:cloudflare  # Build and publish
 ```
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+GitHub Actions deploys on pushes to `master` and manual runs on `master`.
+It builds first, then runs `npm run deploy:cloudflare:upload` to upload the existing
+`build/` directory. The separate Algolia job still uses
+`ALGOLIA_APPLICATION_ID` and `ALGOLIA_API_KEY` after deployment.
+
+Before the first deployment, activate the Cloudflare zone and configure
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in GitHub under
+**Settings → Secrets and variables → Actions**. Use the Edit Cloudflare
+Workers token template scoped to the account and the `wuchuheng.com` zone.
+
+Check both hostnames for [custom domain conflicts](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+Back up existing DNS records before switching. If a record conflicts, remove
+it only when ready to cut over and redeploy immediately. Restore the old
+record if the binding fails. Verify HTTPS on both hosts before retiring
+GitHub Pages. The legacy SSH deployment remains available via `bash deploy.sh`.

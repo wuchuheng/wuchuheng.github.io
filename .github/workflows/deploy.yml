@@ -2,111 +2,58 @@ name: Website Deployment
 
 on:
   push:
-    branches:
-      - tmp
-      - master
-# The permission config to deploying github pages
+    branches: [master]
+  workflow_dispatch:
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: cloudflare-notes
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 16.x
-      - name: Install dependencies
-        run: npm install -g pnpm@7.2.1
-      - run: pnpm --version
-      - run: pnpm install
-      - name: Build documents
-        run: pnpm run build
-      # Package all generated files
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./build
-
-  # deploy the artifact on github pages
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare API token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          npm run deploy:cloudflare:upload
 
-  # generate the index for algolia
   buildSearchIndex:
     runs-on: ubuntu-latest
     needs: deploy
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Install json5
-        run: npm install -g json5
-      - run: json5 ./config.json5
-      - name: Get the content of algolia.json as config
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read Algolia configuration
         id: algolia_config
-        run: echo "::set-output name=config::$(json5 ./config.json5 | jq -r tostring)"
+        shell: bash
+        run: |
+          npm install -g json5@2.2.3
+          config=$(json5 ./config.json5 | jq -ce .)
+          echo "config=$config" >> "$GITHUB_OUTPUT"
       - name: Push indices to Algolia
         uses: signcl/docsearch-scraper-action@master
         env:
           APPLICATION_ID: ${{ secrets.ALGOLIA_APPLICATION_ID }}
           API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
           CONFIG: ${{ steps.algolia_config.outputs.config }}
-
-  deleteArtifacts:
-    runs-on: ubuntu-latest
-    needs: deploy
-    steps:
-      - name: Delete Artifact
-        uses: GeekyEggo/delete-artifact@v5.0.0
-        with:
-          # The name of the artifact to delete; multiple names can be supplied on new lines.
-          name: github-pages
-# deploy to my server host
-#      - name: deploy files
-#        env:
-#          SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-#        run: |
-#          ssh-agent -a $SSH_AUTH_SOCK > /dev/null
-#          ssh-add - <<< "${{ secrets.SSH_PRIVATE_KEY }}"
-#      - run: mkdir -p ~/.ssh
-#      - run: echo '103.146.50.52 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGeJFUfxFmS3k016invioPuuSO/oXDVXsEZ3fMvDLiXu' >> ~/.ssh/known_hosts
-#      - run: echo '103.146.50.52 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDMkRcEbgH3xig+RTUS40UJDg1J4xCN3KqWiX8Oww7Li9dGBob5EYbBzAY2BqtCkgnmQnTpbZBjwDVTh0slqgrpAWe+SrRPK8/S5s4gc/ReUZge9vjEtPkZDkRLNOzoqJ/340eRCVWPrJaNp5WG9XuC9cdrYH+GlMdvcM9JASev5nws16z/8qSVUZY8T6b16cnPW3IimGamu9yJ2TdkhtfXNJX6eWAcsGKjvlY4hn2Ek68mMTbKQiYkPA6cMINMI9CvCYjaBhV95xnQL+54TKPk14KM1XtVKTRtJR9sTYlQCixU32jgGg/5Js8Pjslijip3vjA4Hxld1zyM4wna6htp' >> ~/.ssh/known_hosts
-#      - run: echo '103.146.50.52 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGZJxbXogN4A879YwHnpGs4YCR5r1ZeDzd6sKDOk80yZHeGXfJR8DWmPs871lfoo/oQ/frdWZlw3anE+yN0QjXA=' >> ~/.ssh/known_hosts
-#      - run: echo 'ys.wuchuheng.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGeJFUfxFmS3k016invioPuuSO/oXDVXsEZ3fMvDLiXu' >> ~/.ssh/known_hosts
-#      - name: Upload files to the online
-#        env:
-#          SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-#        run: |
-#          remoteDir=/root/myProjects/linux_server_tools/www/wwwroot/wuchuheng.com
-#          tar -zcvf build.tar.gz build
-#          sftp root@ys.wuchuheng.com <<EOF
-#            cd $remoteDir
-#            put build.tar.gz
-#            pwd
-#            ls -ahl
-#          EOF
-#          ssh root@ys.wuchuheng.com <<EOF
-#            cd $remoteDir
-#            pwd
-#            mv build.tar.gz ~/build.tar.gz
-#            rm -rf ./*
-#            mv ~/build.tar.gz ./
-#            tar -zxvf build.tar.gz
-#            mv build/* build/.* ./
-#            rm -rf build
-#            rm -rf build.tar.gz
-#          EOF
-
